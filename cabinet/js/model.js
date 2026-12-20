@@ -278,12 +278,93 @@
     return parts.filter(Boolean).join(' \n ');
   }
 
+  /* ------------------------------------------------------------------
+     Collections — formed automatically from what has been recorded.
+     Nothing is inferred: a deck joins a collection only when a field it
+     already holds (type, tradition, creator, publisher, an interview
+     answer, a tag…) names that collection. */
+
+  function people(v) {
+    return C.uniq(String(v || '').split(/\s*(?:,|;|&|\/|\band\b|\bwith\b)\s*/i).map((x) => x.trim()).filter(Boolean));
+  }
+  function one(v) { const t = String(v || '').trim(); return t ? [t] : []; }
+  function suitedTo(d) {
+    return USAGE.concat(ESOTERIC_SUIT).filter((k) => ['yes', 'conditional'].includes(answer(d, k).choice)).map((k) => question(k).short);
+  }
+  const STATUS_LABEL = { complete: 'Interviewed', draft: 'Interview in progress', none: 'Awaiting interview' };
+  const TYPE_ORDER = (label) => { const i = DECK_TYPES.findIndex((t) => t.label === label); return i < 0 ? 99 : i; };
+
+  const FACETS = [
+    { id: 'type', title: 'Type', note: 'From the type chosen when the deck was filed.', lead: true,
+      values: (d) => [typeLabel(d)], order: (a, b) => TYPE_ORDER(a.label) - TYPE_ORDER(b.label) || a.label.localeCompare(b.label) },
+    { id: 'tradition', title: 'Tarot tradition', note: 'From the tarot system field.',
+      values: (d) => (d.type === 'tarot' && d.tarotSystem ? [d.tarotSystem === 'Other' ? (d.tarotSystemOther || 'Other tradition') : d.tarotSystem === 'Independent' ? 'Independent system' : d.tarotSystem] : []) },
+    { id: 'creator', title: 'Creator', note: 'From the creator field.', values: (d) => people(d.creator) },
+    { id: 'illustrator', title: 'Illustrator', note: 'From the illustrator field.', values: (d) => people(d.illustrator) },
+    { id: 'publisher', title: 'Publisher', note: 'From the publisher field.', values: (d) => one(d.publisher) },
+    { id: 'specialty', title: 'Reading specialty', note: 'From the specialties you chose.', values: (d) => d.specialties || [] },
+    { id: 'suited', title: 'Suited to', note: 'From Yes or Conditional interview answers.', values: suitedTo },
+    { id: 'element', title: 'Elemental affinity', note: 'From the esoteric interview.', values: (d) => elementsOf(d) },
+    { id: 'planet', title: 'Planetary affinity', note: 'From the esoteric interview.', values: (d) => planetsOf(d) },
+    { id: 'tag', title: 'Tag', note: 'From your own tags.', values: (d) => d.tags || [] },
+    { id: 'size', title: 'Number of cards', note: 'From the card count.',
+      values: (d) => { const n = parseInt(String(d.cardCount || '').replace(/\D+/g, ''), 10); return n ? [n + ' cards'] : []; },
+      order: (a, b) => parseInt(a.label, 10) - parseInt(b.label, 10) },
+    { id: 'acquired', title: 'Year acquired', note: 'From the acquisition date.',
+      values: (d) => (/^\d{4}/.test(d.acquired || '') ? [d.acquired.slice(0, 4)] : []), order: (a, b) => b.label.localeCompare(a.label) },
+    { id: 'guidebook', title: 'Guidebook', note: 'From the guidebook field.',
+      values: (d) => { const g = GUIDEBOOK.find((x) => x.id === d.guidebook); return g ? [g.label] : []; } },
+    { id: 'status', title: 'Interview status', note: 'Kept up to date as you interview.',
+      values: (d) => [STATUS_LABEL[status(d)]], order: (a, b) => Object.values(STATUS_LABEL).indexOf(a.label) - Object.values(STATUS_LABEL).indexOf(b.label) }
+  ];
+
+  const collKey = (v) => String(v).trim().toLowerCase().replace(/\s+/g, ' ');
+
+  /* All collections, grouped by facet. Each facet lists only collections that hold at least one deck. */
+  function collections(decks) {
+    decks = decks || C.store.decks;
+    return FACETS.map((f) => {
+      const map = new Map();
+      decks.forEach((d) => {
+        C.uniq((f.values(d) || []).map(String).filter((v) => v.trim())).forEach((v) => {
+          const key = collKey(v);
+          if (!map.has(key)) map.set(key, { facet: f.id, key, label: v.trim(), decks: [] });
+          const c = map.get(key);
+          if (!c.decks.includes(d)) c.decks.push(d);
+        });
+      });
+      const items = Array.from(map.values());
+      items.forEach((c) => c.decks.sort((a, b) => (b.favorite - a.favorite) || (a.name || '').localeCompare(b.name || '')));
+      items.sort(f.order || ((a, b) => b.decks.length - a.decks.length || a.label.localeCompare(b.label)));
+      return { facet: f, items };
+    }).filter((g) => g.items.length);
+  }
+
+  function collection(facetId, key) {
+    const g = collections().find((x) => x.facet.id === facetId);
+    if (!g) return null;
+    const c = g.items.find((x) => x.key === collKey(key));
+    return c ? Object.assign({ facetDef: g.facet }, c) : null;
+  }
+
+  /* The collections a single deck belongs to (for its profile). */
+  function collectionsOf(deck, skip) {
+    const out = [];
+    FACETS.forEach((f) => {
+      if (skip && skip.includes(f.id)) return;
+      C.uniq((f.values(deck) || []).map(String).filter((v) => v.trim())).forEach((v) => out.push({ facet: f.id, facetTitle: f.title, key: collKey(v), label: v.trim() }));
+    });
+    return out;
+  }
+  function collectionHref(facetId, key) { return '#/collection/' + encodeURIComponent(facetId) + '/' + encodeURIComponent(collKey(key)); }
+
   C.model = {
     DECK_TYPES, TAROT_SYSTEMS, GUIDEBOOK, CATEGORIES, ELEMENTS, PLANETS, CHOICES, BOTTOM_MEANINGS, READING_TYPES,
     SECTIONS, BASE_QUESTIONS, TECH_REF, USAGE, ESOTERIC_SUIT,
     newDeck, normalizeDeck, newEntry, normalizeEntry, newInterview,
     allQuestions, question, steps, hasAnswer, progress, status, answer, choiceLabel,
     elementsOf, planetsOf, usageOf, bottomMeaning, typeLabel, typeCode, systemLabel, callNo, lastReadDate,
-    byEntryDateDesc, recurringCards, deckText
+    byEntryDateDesc, recurringCards, deckText,
+    FACETS, collections, collection, collectionsOf, collectionHref
   };
 })();

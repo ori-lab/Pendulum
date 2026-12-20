@@ -1,10 +1,10 @@
 /* The Cabinet — service worker. App shell is cached for offline use.
    Your records live in IndexedDB, not here. */
-const VERSION = 'cabinet-v1';
+const VERSION = 'cabinet-v2';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/cabinet.css',
   './js/core.js', './js/model.js', './js/ui.js', './js/backup.js', './js/demo.js',
-  './js/views/library.js', './js/views/deckform.js', './js/views/interview.js', './js/views/profile.js',
+  './js/views/library.js', './js/views/collections.js', './js/views/deckform.js', './js/views/interview.js', './js/views/profile.js',
   './js/views/journal.js', './js/views/finder.js', './js/views/archive.js', './js/app.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];

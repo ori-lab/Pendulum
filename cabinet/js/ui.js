@@ -22,7 +22,7 @@
   ui.cover = function (deck) {
     const v = hash(deck.id || deck.name || 'x') % 5;
     return '<div class="cover v' + v + '">' +
-      '<div class="c-top">' + esc(M().callNo(deck)) + '</div>' +
+      '<div class="c-top"><span>' + esc(M().callNo(deck)) + '</span><span>' + (parseInt(deck.cardCount, 10) ? esc(parseInt(deck.cardCount, 10)) : '') + '</span></div>' +
       '<div class="c-emblem">' + (EMBLEMS[deck.type] || EMBLEMS.other) + '</div>' +
       '<div class="c-name">' + esc(deck.name || 'Untitled deck') + '</div>' +
       '<div class="c-bot">' + esc(M().typeLabel(deck)) + '</div>' +
@@ -91,7 +91,7 @@
 
   ui.masthead = function (opts) {
     return '<header class="masthead"><div>' +
-      (opts.kicker ? '<p class="masthead-kicker">' + esc(opts.kicker) + '</p>' : '') +
+      (opts.kicker ? '<p class="masthead-kicker">' + opts.kicker + '</p>' : '') +
       '<h1>' + opts.title + '</h1>' +
       (opts.sub ? '<p class="masthead-sub">' + esc(opts.sub) + '</p>' : '') +
       '</div><div class="masthead-actions">' + (opts.actions || '') + '</div></header>';

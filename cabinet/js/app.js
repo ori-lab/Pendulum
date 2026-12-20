@@ -7,6 +7,8 @@
   const ROUTES = [
     [/^\/?$/, 'library'],
     [/^\/library$/, 'library'],
+    [/^\/collections$/, 'collections'],
+    [/^\/collection\/([^/]+)\/([^/]+)$/, 'collection', ['facet', 'key']],
     [/^\/add$/, 'add'],
     [/^\/added\/([^/]+)$/, 'added', ['id']],
     [/^\/deck\/([^/]+)$/, 'profile', ['id']],
