@@ -351,6 +351,13 @@
 
   /* ------------------------------------------------------------ view */
 
+  function filedIn(d) {
+    const list = M().collectionsOf(d, ['status']);
+    if (!list.length) return '';
+    return '<div class="filed-in"><span class="label">Filed in ' + list.length + (list.length === 1 ? ' collection' : ' collections') + '</span><div class="chips">' +
+      list.map((c) => '<a class="chip small" href="' + M().collectionHref(c.facet, c.key) + '"><span class="k">' + esc(c.facetTitle) + '</span> ' + esc(c.label) + '</a>').join('') + '</div></div>';
+  }
+
   C.views.profile = {
     title: (p) => { const d = C.store.deck(p.id); return d ? d.name : 'Deck'; },
     nav: 'library',
@@ -375,6 +382,7 @@
         '<h1>' + esc(d.name) + '</h1>' + (by ? '<div class="byline">' + esc(by) + '</div>' : '') +
         '<div class="stamps">' + ui().statusStamp(d, { tilt: true }) + (d.favorite ? '<span class="stamp oxblood">Favourite</span>' : '') + '</div></div></section>' +
         '<div class="actions-row" style="margin-top:0;margin-bottom:24px">' + primaryAction(d) + '</div>' +
+        filedIn(d) +
         '<div class="ref-wrap">' + ui().techCard(d) +
         (usage.length ? '<div class="usage-line">' + usage.map((u) => '<span class="stamp olive">' + esc(M().question(u).short) + '</span>').join('') + '</div>' : '') +
         '</div>' +

@@ -119,6 +119,20 @@
     if (n) n.textContent = countLine();
   }
 
+  /* Shared header for the Catalogue and Collections tabs. */
+  C.libraryHeader = function (active) {
+    const decks = C.store.decks;
+    const nColl = decks.length ? M().collections().reduce((n, g) => n + g.items.length, 0) : 0;
+    const tab = (id, href, label, n) => '<a href="' + href + '"' + (active === id ? ' aria-current="page"' : '') + '>' + label + ' <span class="n">' + C.pad(n, 2) + '</span></a>';
+    return C.ui.masthead({
+      kicker: '<span>Divination deck archive</span><span>' + C.pad(decks.length, 3) + ' holdings</span>',
+      title: 'The <em>Cabinet</em>',
+      actions:
+        '<a class="icon-btn" href="#/search" aria-label="Search everything">' + C.icon('search') + '</a>' +
+        '<a class="icon-btn" href="#/archive" aria-label="Archive and backup">' + C.icon('archive') + '</a>'
+    }) + '<nav class="tabs" aria-label="Library">' + tab('catalogue', '#/library', 'Catalogue', decks.length) + tab('collections', '#/collections', 'Collections', nColl) + '</nav>';
+  };
+
   C.views.library = {
     title: 'Library',
     restoreScroll: true,
@@ -126,13 +140,7 @@
       const s = C.store.settings;
       const decks = C.store.decks;
       const hasSamples = decks.some((d) => d.sample) || C.store.journal.some((e) => e.sample);
-      let out = C.ui.masthead({
-        title: 'The <em>Cabinet</em>',
-        sub: 'A personal divination archive',
-        actions:
-          '<a class="icon-btn" href="#/search" aria-label="Search everything">' + C.icon('search') + '</a>' +
-          '<a class="icon-btn" href="#/archive" aria-label="Archive and backup">' + C.icon('archive') + '</a>'
-      });
+      let out = C.libraryHeader('catalogue');
 
       if (!C.db.persistent) {
         out += '<div class="notice warn"><div class="grow"><p><b>This browser is not letting The Cabinet save to your device</b> (private browsing often does this). Anything you add will disappear when this tab closes. Use <a href="#/archive">Export backup</a> before leaving.</p></div></div>';
