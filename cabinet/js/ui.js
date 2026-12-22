@@ -12,16 +12,20 @@
   function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
 
   const EMBLEMS = {
-    tarot: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1"><rect x="11" y="5" width="18" height="30"/><path d="M20 11v18M14 20h12"/><circle cx="20" cy="20" r="4"/></svg>',
+    tarot: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1"><rect x="11" y="5" width="18" height="30"/><path d="M20 12l1.8 6.2L28 20l-6.2 1.8L20 28l-1.8-6.2L12 20l6.2-1.8z"/></svg>',
     oracle: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20z"/><circle cx="20" cy="20" r="5"/><circle cx="20" cy="20" r="1.5" fill="currentColor"/></svg>',
     lenormand: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1"><rect x="6" y="8" width="12" height="18"/><rect x="22" y="14" width="12" height="18"/><path d="M12 13v8M28 19v8"/></svg>',
     other: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1"><path d="M20 4l14 16-14 16L6 20z"/><path d="M20 12v16"/></svg>'
   };
 
   /* A typographic cover for decks without a photograph. */
+  /* Colour tab per deck type, like the coloured tabs on archive index cards. */
+  ui.typeKey = function (deck) { return ['tarot', 'oracle', 'lenormand'].includes(deck.type) ? deck.type : 'other'; };
+  ui.typeTab = function (deck) { return '<i class="ty ty-' + ui.typeKey(deck) + '" aria-hidden="true"></i>'; };
+
   ui.cover = function (deck) {
     const v = hash(deck.id || deck.name || 'x') % 5;
-    return '<div class="cover v' + v + '">' +
+    return '<div class="cover v' + v + ' ty-' + ui.typeKey(deck) + '">' +
       '<div class="c-top"><span>' + esc(M().callNo(deck)) + '</span><span>' + (parseInt(deck.cardCount, 10) ? esc(parseInt(deck.cardCount, 10)) : '') + '</span></div>' +
       '<div class="c-emblem">' + (EMBLEMS[deck.type] || EMBLEMS.other) + '</div>' +
       '<div class="c-name">' + esc(deck.name || 'Untitled deck') + '</div>' +
@@ -57,7 +61,7 @@
       (deck.favorite ? '<span class="bookmark" title="Favourite"><span class="sr-only">Favourite</span></span>' : '') +
       '<div class="mat"><div class="photo">' + ui.deckImage(deck) + (deck.sample ? '<span class="stamp brass sample-flag">Sample</span>' : '') + '</div></div>' +
       '<div class="meta">' +
-      '<span class="callno">' + esc(M().callNo(deck)) + '</span>' +
+      '<span class="callno">' + ui.typeTab(deck) + esc(M().callNo(deck)) + '</span>' +
       '<h3>' + esc(deck.name || 'Untitled deck') + '</h3>' +
       '<span class="kind">' + ui.kindLine(deck, 3) + '</span>' +
       '<span class="status">' + ui.statusStamp(deck) + '</span>' +
@@ -68,7 +72,7 @@
     return '<a class="deck-row" href="#/deck/' + deck.id + '">' +
       '<div class="thumb">' + ui.deckImage(deck) + '</div>' +
       '<div><h3>' + esc(deck.name || 'Untitled deck') + (deck.sample ? ' <span class="stamp brass">Sample</span>' : '') + '</h3>' +
-      '<div class="sub">' + ui.kindLine(deck, 3) + '</div></div>' +
+      '<div class="sub">' + ui.typeTab(deck) + ui.kindLine(deck, 3) + '</div></div>' +
       '<div class="right">' + (deck.favorite ? '<span class="fav">' + C.icon('bookmark', 'filled') + '<span class="sr-only">Favourite</span></span>' : '') +
       ui.statusStamp(deck) + '</div></a>';
   };
@@ -109,7 +113,12 @@
       '</div></nav>';
   };
 
-  ui.emptyDrawer = '<svg class="drawer-art" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="4" y="6" width="112" height="70" rx="2"/><rect x="40" y="20" width="40" height="16" rx="1"/><circle cx="44" cy="28" r="1.2" fill="currentColor"/><circle cx="76" cy="28" r="1.2" fill="currentColor"/><path d="M50 52c0-6 20-6 20 0"/><path d="M4 66h112" stroke-dasharray="2 3"/></svg>';
+  ui.emptyDrawer = '<svg class="drawer-art" viewBox="0 0 120 84" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">' +
+    '<rect x="22" y="14" width="34" height="54" transform="rotate(-14 39 41)"/>' +
+    '<rect x="64" y="14" width="34" height="54" transform="rotate(14 81 41)"/>' +
+    '<rect class="front" x="43" y="10" width="34" height="56"/>' +
+    '<path class="front-mark" d="M60 25l2.8 10.2L73 38l-10.2 2.8L60 51l-2.8-10.2L47 38l10.2-2.8z"/>' +
+    '<path d="M8 78h104"/></svg>';
 
   /* ------------------------------------------------------------ controls */
 

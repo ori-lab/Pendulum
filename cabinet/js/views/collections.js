@@ -17,7 +17,7 @@
 
   function tile(c) {
     return '<a class="coll-tile" href="' + M().collectionHref(c.facet, c.key) + '">' + mosaic(c.decks) +
-      '<div class="t-meta"><h3>' + esc(c.label) + '</h3><span class="n">' + C.pad(c.decks.length, 2) + '</span></div></a>';
+      '<div class="t-meta"><h3>' + (c.facet === 'type' ? C.ui.typeTab(c.decks[0]) : '') + esc(c.label) + '</h3><span class="n">' + C.pad(c.decks.length, 2) + '</span></div></a>';
   }
   function row(c) {
     return '<a class="coll-row" href="' + M().collectionHref(c.facet, c.key) + '">' + mosaic(c.decks) +

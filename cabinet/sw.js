@@ -1,6 +1,6 @@
 /* The Cabinet — service worker. App shell is cached for offline use.
    Your records live in IndexedDB, not here. */
-const VERSION = 'cabinet-v2';
+const VERSION = 'cabinet-v3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/cabinet.css',
   './js/core.js', './js/model.js', './js/ui.js', './js/backup.js', './js/demo.js',
